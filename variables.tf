@@ -328,6 +328,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.batch_pools : (
+        (can(regex("^[a-zA-Z0-9_-]+$", v.name))) && (length(v.name) >= 1 && length(v.name) <= 64)
+      )
+    ])
+    error_message = "all of: any combination of alphanumeric characters including hyphens and underscores are allowed; must be between 1 and 64 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -352,10 +360,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.batch_pools : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        (can(regex("^[a-z0-9]+$", v.account_name))) && (length(v.account_name) >= 3 && length(v.account_name) <= 24)
+      )
+    ])
+    error_message = "all of: lowercase letters and numbers only are allowed; must be between 3 and 24 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
         v.max_tasks_per_node == null || (v.max_tasks_per_node >= 1)
       )
     ])
     error_message = "must be at least 1"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.fixed_scale == null || (v.fixed_scale.node_deallocation_method == null || (contains(["Requeue", "RetainedData", "TaskCompletion", "Terminate"], v.fixed_scale.node_deallocation_method)))
+      )
+    ])
+    error_message = "must be one of: Requeue, RetainedData, TaskCompletion, Terminate"
   }
   validation {
     condition = alltrue([
@@ -420,6 +452,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.identity == null || (contains(["UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned"
   }
   validation {
     condition = alltrue([
@@ -576,10 +616,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.batch_pools : (
+        v.network_configuration == null || (v.network_configuration.dynamic_vnet_assignment_scope == null || (contains(["job", "none"], v.network_configuration.dynamic_vnet_assignment_scope)))
+      )
+    ])
+    error_message = "must be one of: job, none"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
         v.network_configuration == null || (v.network_configuration.subnet_id == null || (length(v.network_configuration.subnet_id) > 0))
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.network_configuration == null || (v.network_configuration.public_address_provisioning_type == null || (contains(["BatchManaged", "NoPublicIPAddresses", "UserManaged"], v.network_configuration.public_address_provisioning_type)))
+      )
+    ])
+    error_message = "must be one of: BatchManaged, NoPublicIPAddresses, UserManaged"
   }
   validation {
     condition = alltrue([
@@ -592,10 +648,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.batch_pools : (
+        v.network_configuration == null || (v.network_configuration.endpoint_configuration == null || alltrue([for item in v.network_configuration.endpoint_configuration : (contains(["TCP", "UDP"], item.protocol))]))
+      )
+    ])
+    error_message = "must be one of: TCP, UDP"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.network_configuration == null || (v.network_configuration.endpoint_configuration == null || alltrue([for item in v.network_configuration.endpoint_configuration : ((item.backend_port >= 1 && item.backend_port <= 65535))]))
+      )
+    ])
+    error_message = "all of: must be a valid port number (1-65535) (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
         v.network_configuration == null || (v.network_configuration.endpoint_configuration == null || alltrue([for item in v.network_configuration.endpoint_configuration : (item.network_security_group_rules == null || alltrue([for item in item.network_security_group_rules : (item.priority >= 150)]))]))
       )
     ])
     error_message = "must be at least 150"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.network_configuration == null || (v.network_configuration.endpoint_configuration == null || alltrue([for item in v.network_configuration.endpoint_configuration : (item.network_security_group_rules == null || alltrue([for item in item.network_security_group_rules : (contains(["Allow", "Deny"], item.access))]))]))
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
   }
   validation {
     condition = alltrue([
@@ -624,10 +704,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.batch_pools : (
+        v.data_disks == null || alltrue([for item in v.data_disks : (item.caching == null || (contains(["None", "ReadOnly", "ReadWrite"], item.caching)))])
+      )
+    ])
+    error_message = "must be one of: None, ReadOnly, ReadWrite"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
         v.data_disks == null || alltrue([for item in v.data_disks : (item.disk_size_gb >= 0)])
       )
     ])
     error_message = "must be at least 0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.data_disks == null || alltrue([for item in v.data_disks : (item.storage_account_type == null || (contains(["Standard_LRS", "Premium_LRS"], item.storage_account_type)))])
+      )
+    ])
+    error_message = "must be one of: Standard_LRS, Premium_LRS"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.disk_encryption == null || alltrue([for item in v.disk_encryption : (contains(["OsDisk", "TemporaryDisk"], item.disk_encryption_target))])
+      )
+    ])
+    error_message = "must be one of: OsDisk, TemporaryDisk"
   }
   validation {
     condition = alltrue([
@@ -680,10 +784,58 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.batch_pools : (
+        v.node_placement == null || alltrue([for item in v.node_placement : (item.policy == null || (contains(["Regional", "Zonal"], item.policy)))])
+      )
+    ])
+    error_message = "must be one of: Regional, Zonal"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
         v.license_type == null || (length(v.license_type) > 0)
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.os_disk_placement == null || (contains(["CacheDisk"], v.os_disk_placement))
+      )
+    ])
+    error_message = "must be one of: CacheDisk"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.inter_node_communication == null || (contains(["Disabled", "Enabled"], v.inter_node_communication))
+      )
+    ])
+    error_message = "must be one of: Disabled, Enabled"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.security_profile == null || (v.security_profile.security_type == null || (contains(["confidentialVM", "trustedLaunch"], v.security_profile.security_type)))
+      )
+    ])
+    error_message = "must be one of: confidentialVM, trustedLaunch"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.target_node_communication_mode == null || (contains(["Classic", "Default", "Simplified"], v.target_node_communication_mode))
+      )
+    ])
+    error_message = "must be one of: Classic, Default, Simplified"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.task_scheduling_policy == null || alltrue([for item in v.task_scheduling_policy : (item.node_fill_type == null || (contains(["Pack", "Spread"], item.node_fill_type)))])
+      )
+    ])
+    error_message = "must be one of: Pack, Spread"
   }
   validation {
     condition = alltrue([
@@ -701,6 +853,22 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 34 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.user_accounts == null || alltrue([for item in v.user_accounts : (contains(["Admin", "NonAdmin"], item.elevation_level))])
+      )
+    ])
+    error_message = "must be one of: Admin, NonAdmin"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.user_accounts == null || alltrue([for item in v.user_accounts : (item.windows_user_configuration == null || alltrue([for item in item.windows_user_configuration : (contains(["Batch", "Interactive"], item.login_mode))]))])
+      )
+    ])
+    error_message = "must be one of: Batch, Interactive"
+  }
+  # Note: 13 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
