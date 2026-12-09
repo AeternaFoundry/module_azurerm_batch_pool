@@ -246,6 +246,16 @@ resource "azurerm_batch_pool" "batch_pools" {
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "user_accounts" {
     for_each = each.value.user_accounts != null ? each.value.user_accounts : []
     content {
