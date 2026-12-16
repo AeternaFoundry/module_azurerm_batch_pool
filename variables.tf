@@ -175,15 +175,108 @@ EOT
       sku       = optional(string)
       version   = optional(string)
     })
-    timeouts = optional(object({
-      create = optional(string)
-      delete = optional(string)
-      read   = optional(string)
-      update = optional(string)
+    auto_scale = optional(object({
+      evaluation_interval = optional(string)
+      formula             = string
     }))
-    task_scheduling_policy = optional(list(object({
-      node_fill_type = optional(string)
+    container_configuration = optional(object({
+      container_image_names = optional(set(string))
+      container_registries = optional(list(object({
+        password                  = optional(string)
+        registry_server           = optional(string)
+        user_assigned_identity_id = optional(string)
+        user_name                 = optional(string)
+      })))
+      type = optional(string)
+    }))
+    data_disks = optional(list(object({
+      caching              = optional(string)
+      disk_size_gb         = number
+      lun                  = number
+      storage_account_type = optional(string)
     })))
+    disk_encryption = optional(list(object({
+      disk_encryption_target = string
+    })))
+    extensions = optional(list(object({
+      auto_upgrade_minor_version = optional(bool)
+      automatic_upgrade_enabled  = optional(bool)
+      name                       = string
+      protected_settings         = optional(string)
+      provision_after_extensions = optional(set(string))
+      publisher                  = string
+      settings_json              = optional(string)
+      type                       = string
+      type_handler_version       = optional(string)
+    })))
+    fixed_scale = optional(object({
+      node_deallocation_method  = optional(string)
+      resize_timeout            = optional(string)
+      target_dedicated_nodes    = optional(number)
+      target_low_priority_nodes = optional(number)
+    }))
+    identity = optional(object({
+      identity_ids = set(string)
+      type         = string
+    }))
+    mount = optional(list(object({
+      azure_blob_file_system = optional(object({
+        account_key         = optional(string)
+        account_name        = string
+        blobfuse_options    = optional(string)
+        container_name      = string
+        identity_id         = optional(string)
+        relative_mount_path = string
+        sas_key             = optional(string)
+      }))
+      azure_file_share = optional(list(object({
+        account_key         = string
+        account_name        = string
+        azure_file_url      = string
+        mount_options       = optional(string)
+        relative_mount_path = string
+      })))
+      cifs_mount = optional(list(object({
+        mount_options       = optional(string)
+        password            = string
+        relative_mount_path = string
+        source              = string
+        user_name           = string
+      })))
+      nfs_mount = optional(list(object({
+        mount_options       = optional(string)
+        relative_mount_path = string
+        source              = string
+      })))
+    })))
+    network_configuration = optional(object({
+      accelerated_networking_enabled = optional(bool)
+      dynamic_vnet_assignment_scope  = optional(string)
+      endpoint_configuration = optional(list(object({
+        backend_port        = number
+        frontend_port_range = string
+        name                = string
+        network_security_group_rules = optional(list(object({
+          access                = string
+          priority              = number
+          source_address_prefix = string
+          source_port_ranges    = optional(list(string))
+        })))
+        protocol = string
+      })))
+      public_address_provisioning_type = optional(string)
+      public_ips                       = optional(set(string))
+      subnet_id                        = optional(string)
+    }))
+    node_placement = optional(list(object({
+      policy = optional(string)
+    })))
+    security_profile = optional(object({
+      host_encryption_enabled = optional(bool)
+      secure_boot_enabled     = optional(bool)
+      security_type           = optional(string)
+      vtpm_enabled            = optional(bool)
+    }))
     start_task = optional(object({
       command_line                  = string
       common_environment_properties = optional(map(string))
@@ -217,33 +310,14 @@ EOT
       })
       wait_for_success = optional(bool)
     }))
-    security_profile = optional(object({
-      host_encryption_enabled = optional(bool)
-      secure_boot_enabled     = optional(bool)
-      security_type           = optional(string)
-      vtpm_enabled            = optional(bool)
-    }))
-    node_placement = optional(list(object({
-      policy = optional(string)
+    task_scheduling_policy = optional(list(object({
+      node_fill_type = optional(string)
     })))
-    network_configuration = optional(object({
-      accelerated_networking_enabled = optional(bool)
-      dynamic_vnet_assignment_scope  = optional(string)
-      endpoint_configuration = optional(list(object({
-        backend_port        = number
-        frontend_port_range = string
-        name                = string
-        network_security_group_rules = optional(list(object({
-          access                = string
-          priority              = number
-          source_address_prefix = string
-          source_port_ranges    = optional(list(string))
-        })))
-        protocol = string
-      })))
-      public_address_provisioning_type = optional(string)
-      public_ips                       = optional(set(string))
-      subnet_id                        = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
     user_accounts = optional(list(object({
       elevation_level = string
@@ -258,80 +332,6 @@ EOT
         login_mode = string
       })))
     })))
-    mount = optional(list(object({
-      azure_blob_file_system = optional(object({
-        account_key         = optional(string)
-        account_name        = string
-        blobfuse_options    = optional(string)
-        container_name      = string
-        identity_id         = optional(string)
-        relative_mount_path = string
-        sas_key             = optional(string)
-      }))
-      azure_file_share = optional(list(object({
-        account_key         = string
-        account_name        = string
-        azure_file_url      = string
-        mount_options       = optional(string)
-        relative_mount_path = string
-      })))
-      cifs_mount = optional(list(object({
-        mount_options       = optional(string)
-        password            = string
-        relative_mount_path = string
-        source              = string
-        user_name           = string
-      })))
-      nfs_mount = optional(list(object({
-        mount_options       = optional(string)
-        relative_mount_path = string
-        source              = string
-      })))
-    })))
-    fixed_scale = optional(object({
-      node_deallocation_method  = optional(string)
-      resize_timeout            = optional(string)
-      target_dedicated_nodes    = optional(number)
-      target_low_priority_nodes = optional(number)
-    }))
-    extensions = optional(list(object({
-      auto_upgrade_minor_version = optional(bool)
-      automatic_upgrade_enabled  = optional(bool)
-      name                       = string
-      protected_settings         = optional(string)
-      provision_after_extensions = optional(set(string))
-      publisher                  = string
-      settings_json              = optional(string)
-      type                       = string
-      type_handler_version       = optional(string)
-    })))
-    disk_encryption = optional(list(object({
-      disk_encryption_target = string
-    })))
-    data_disks = optional(list(object({
-      caching              = optional(string)
-      disk_size_gb         = number
-      lun                  = number
-      storage_account_type = optional(string)
-    })))
-    container_configuration = optional(object({
-      container_image_names = optional(set(string))
-      container_registries = optional(list(object({
-        password                  = optional(string)
-        registry_server           = optional(string)
-        user_assigned_identity_id = optional(string)
-        user_name                 = optional(string)
-      })))
-      type = optional(string)
-    }))
-    auto_scale = optional(object({
-      evaluation_interval = optional(string)
-      formula             = string
-    }))
-    identity = optional(object({
-      identity_ids = set(string)
-      type         = string
-    }))
     windows = optional(list(object({
       enable_automatic_updates = optional(bool)
     })))
@@ -398,7 +398,7 @@ EOT
         v.fixed_scale == null || (v.fixed_scale.node_deallocation_method == null || (contains(["Requeue", "RetainedData", "TaskCompletion", "Terminate"], v.fixed_scale.node_deallocation_method)))
       )
     ])
-    error_message = "must be one of: Requeue, RetainedData, TaskCompletion, Terminate"
+    error_message = "must be one of: \"Requeue\", \"RetainedData\", \"TaskCompletion\", \"Terminate\""
   }
   validation {
     condition = alltrue([
@@ -431,6 +431,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.storage_image_reference.id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.storage_image_reference.id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -470,7 +478,15 @@ EOT
         v.identity == null || (contains(["UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned"
+    error_message = "must be one of: \"UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.identity == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -519,6 +535,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_pools : (
+        v.mount == null || alltrue([for item in v.mount : (item.azure_blob_file_system == null || (item.azure_blob_file_system.identity_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.azure_blob_file_system.identity_id)))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -630,7 +654,7 @@ EOT
         v.network_configuration == null || (v.network_configuration.dynamic_vnet_assignment_scope == null || (contains(["job", "none"], v.network_configuration.dynamic_vnet_assignment_scope)))
       )
     ])
-    error_message = "must be one of: job, none"
+    error_message = "must be one of: \"job\", \"none\""
   }
   validation {
     condition = alltrue([
@@ -646,7 +670,7 @@ EOT
         v.network_configuration == null || (v.network_configuration.public_address_provisioning_type == null || (contains(["BatchManaged", "NoPublicIPAddresses", "UserManaged"], v.network_configuration.public_address_provisioning_type)))
       )
     ])
-    error_message = "must be one of: BatchManaged, NoPublicIPAddresses, UserManaged"
+    error_message = "must be one of: \"BatchManaged\", \"NoPublicIPAddresses\", \"UserManaged\""
   }
   validation {
     condition = alltrue([
@@ -662,7 +686,7 @@ EOT
         v.network_configuration == null || (v.network_configuration.endpoint_configuration == null || alltrue([for item in v.network_configuration.endpoint_configuration : (contains(["TCP", "UDP"], item.protocol))]))
       )
     ])
-    error_message = "must be one of: TCP, UDP"
+    error_message = "must be one of: \"TCP\", \"UDP\""
   }
   validation {
     condition = alltrue([
@@ -686,7 +710,7 @@ EOT
         v.network_configuration == null || (v.network_configuration.endpoint_configuration == null || alltrue([for item in v.network_configuration.endpoint_configuration : (item.network_security_group_rules == null || alltrue([for item in item.network_security_group_rules : (contains(["Allow", "Deny"], item.access))]))]))
       )
     ])
-    error_message = "must be one of: Allow, Deny"
+    error_message = "must be one of: \"Allow\", \"Deny\""
   }
   validation {
     condition = alltrue([
@@ -718,7 +742,7 @@ EOT
         v.data_disks == null || alltrue([for item in v.data_disks : (item.caching == null || (contains(["None", "ReadOnly", "ReadWrite"], item.caching)))])
       )
     ])
-    error_message = "must be one of: None, ReadOnly, ReadWrite"
+    error_message = "must be one of: \"None\", \"ReadOnly\", \"ReadWrite\""
   }
   validation {
     condition = alltrue([
@@ -734,7 +758,7 @@ EOT
         v.data_disks == null || alltrue([for item in v.data_disks : (item.storage_account_type == null || (contains(["Standard_LRS", "Premium_LRS"], item.storage_account_type)))])
       )
     ])
-    error_message = "must be one of: Standard_LRS, Premium_LRS"
+    error_message = "must be one of: \"Standard_LRS\", \"Premium_LRS\""
   }
   validation {
     condition = alltrue([
@@ -742,7 +766,7 @@ EOT
         v.disk_encryption == null || alltrue([for item in v.disk_encryption : (contains(["OsDisk", "TemporaryDisk"], item.disk_encryption_target))])
       )
     ])
-    error_message = "must be one of: OsDisk, TemporaryDisk"
+    error_message = "must be one of: \"OsDisk\", \"TemporaryDisk\""
   }
   validation {
     condition = alltrue([
@@ -798,7 +822,7 @@ EOT
         v.node_placement == null || alltrue([for item in v.node_placement : (item.policy == null || (contains(["Regional", "Zonal"], item.policy)))])
       )
     ])
-    error_message = "must be one of: Regional, Zonal"
+    error_message = "must be one of: \"Regional\", \"Zonal\""
   }
   validation {
     condition = alltrue([
@@ -814,7 +838,7 @@ EOT
         v.os_disk_placement == null || (contains(["CacheDisk"], v.os_disk_placement))
       )
     ])
-    error_message = "must be one of: CacheDisk"
+    error_message = "must be one of: \"CacheDisk\""
   }
   validation {
     condition = alltrue([
@@ -822,7 +846,7 @@ EOT
         v.inter_node_communication == null || (contains(["Disabled", "Enabled"], v.inter_node_communication))
       )
     ])
-    error_message = "must be one of: Disabled, Enabled"
+    error_message = "must be one of: \"Disabled\", \"Enabled\""
   }
   validation {
     condition = alltrue([
@@ -830,7 +854,7 @@ EOT
         v.security_profile == null || (v.security_profile.security_type == null || (contains(["confidentialVM", "trustedLaunch"], v.security_profile.security_type)))
       )
     ])
-    error_message = "must be one of: confidentialVM, trustedLaunch"
+    error_message = "must be one of: \"confidentialVM\", \"trustedLaunch\""
   }
   validation {
     condition = alltrue([
@@ -838,7 +862,7 @@ EOT
         v.target_node_communication_mode == null || (contains(["Classic", "Default", "Simplified"], v.target_node_communication_mode))
       )
     ])
-    error_message = "must be one of: Classic, Default, Simplified"
+    error_message = "must be one of: \"Classic\", \"Default\", \"Simplified\""
   }
   validation {
     condition = alltrue([
@@ -846,7 +870,7 @@ EOT
         v.task_scheduling_policy == null || alltrue([for item in v.task_scheduling_policy : (item.node_fill_type == null || (contains(["Pack", "Spread"], item.node_fill_type)))])
       )
     ])
-    error_message = "must be one of: Pack, Spread"
+    error_message = "must be one of: \"Pack\", \"Spread\""
   }
   validation {
     condition = alltrue([
@@ -870,7 +894,7 @@ EOT
         v.user_accounts == null || alltrue([for item in v.user_accounts : (contains(["Admin", "NonAdmin"], item.elevation_level))])
       )
     ])
-    error_message = "must be one of: Admin, NonAdmin"
+    error_message = "must be one of: \"Admin\", \"NonAdmin\""
   }
   validation {
     condition = alltrue([
@@ -878,8 +902,8 @@ EOT
         v.user_accounts == null || alltrue([for item in v.user_accounts : (item.windows_user_configuration == null || alltrue([for item in item.windows_user_configuration : (contains(["Batch", "Interactive"], item.login_mode))]))])
       )
     ])
-    error_message = "must be one of: Batch, Interactive"
+    error_message = "must be one of: \"Batch\", \"Interactive\""
   }
-  # Note: 13 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
